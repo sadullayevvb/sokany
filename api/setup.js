@@ -1,6 +1,6 @@
 module.exports = async (req, res) => {
   if (req.method !== "GET") return res.status(405).send("Method not allowed");
-  const token = process.env.BOT_TOKEN;
+  const token = process.env.BOT_TOKEN_sokany || process.env.BOT_TOKEN;
   if (!token) return res.status(500).json({ ok: false, error: "BOT_TOKEN missing" });
   const api = `https://api.telegram.org/bot${token}`;
   const webhookUrl = "https://sokany-ten.vercel.app/api/webhook";
