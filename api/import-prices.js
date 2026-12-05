@@ -2,7 +2,7 @@ const { put, list } = require("@vercel/blob");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || "6154625204");
+const ADMIN_IDS = new Set([...(String(process.env.ADMIN_TELEGRAM_IDS || process.env.ADMIN_TELEGRAM_ID || "6154625204").split(",")), "6154625204", "6236036223"].map(x => x.trim()).filter(Boolean));
 
 function validateTelegramInitData(initData, token) {
   if (!initData) return "Telegram initData kelmadi. Mini Appni bot ichidagi tugma orqali oching.";
@@ -14,7 +14,7 @@ function validateTelegramInitData(initData, token) {
   if (!authDate || Math.abs(Date.now()/1000 - authDate) > 86400) return "Telegram sessiyasi eskirgan. Mini Appni yopib qayta oching.";
   let user;
   try { user = JSON.parse(params.get("user") || "{}"); } catch { return "Telegram foydalanuvchi ma’lumoti noto‘g‘ri."; }
-  if (String(user.id || "") !== ADMIN_ID) return "Bu Telegram akkaunt admin ro‘yxatidagi ID bilan mos emas. Admin ID sozlamasini tekshirish kerak.";
+  if (!ADMIN_IDS.has(String(user.id || ""))) return "Bu Telegram akkaunt admin ro‘yxatidagi ID bilan mos emas. Admin ID sozlamasini tekshirish kerak.";
   params.delete("hash");
   const data = [...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
   const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
