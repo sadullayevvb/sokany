@@ -2,7 +2,7 @@
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOKANY Admin</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#111827;font:15px Arial,sans-serif}.wrap{max-width:760px;margin:28px auto;padding:18px}.panel{background:white;border-radius:16px;padding:22px;box-shadow:0 2px 12px #0001;margin-bottom:16px}h1,h2{margin-top:0}.checks{display:grid;gap:12px;margin:18px 0}.checks label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px}.checks input{width:20px;height:20px}button{border:0;border-radius:9px;padding:12px 18px;background:#111827;color:white;font-size:15px;cursor:pointer}.secondary{background:#6b7280}.status{margin:14px 0;color:#047857;white-space:pre-wrap}.small{font-size:13px;color:#6b7280}input[type=file]{display:block;width:100%;padding:12px;border:1px dashed #9ca3af;border-radius:10px;margin:12px 0}button:disabled{opacity:.55;cursor:wait}</style></head><body><main class="wrap">
-<section class="panel"><h1>Admin panel</h1><p class="small">Excel faylni yuklang. Ustunlar: Artikul, Tovar nomi, Narx. Artikul katalogda bo‘lsa narxi (va nomi) yangilanadi; bo‘lmasa yangi mahsulot qo‘shiladi. Mavjud rasmlar saqlanadi.</p>
+<section class="panel"><h1>Admin panel</h1><p class="small">Excel faylni yuklang. Artikul alohida ustunda bo‘lsa undan foydalaniladi. Agar artikul bo‘lmasa, mahsulot nomi ichidan SOKANY model kodi avtomatik olinadi. Narx katalogdagi mos mahsulotga yoziladi; topilmasa yangi mahsulot qo‘shiladi. Mavjud rasmlar saqlanadi.</p>
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv"><button id="importBtn">Excelni katalogga yuklash</button><div class="status" id="importStatus"></div></section>
 <section class="panel"><h2>Katalog filtrlari</h2><p class="small">Checkboxlarni tanlang, so‘ng “Saqlash”ni bosing.</p><div class="checks"><label><input type="checkbox" id="zeroPrice"> Narxi 0 yoki narxi kiritilmagan mahsulotlar</label><label><input type="checkbox" id="noImage"> Rasmi yo‘q mahsulotlar</label></div><button id="save">Saqlash</button> <button class="secondary" id="back">Katalogga qaytish</button><div class="status" id="status"></div></section>
 </main><script>
@@ -13,6 +13,17 @@ document.getElementById('save').onclick=()=>{localStorage.setItem(KEY,JSON.strin
 document.getElementById('back').onclick=()=>location.href='/';
 function norm(s){return String(s||'').toLowerCase().replace(/[\\s_().-]/g,'')}
 function col(headers,words){return headers.findIndex(h=>words.some(w=>norm(h).includes(norm(w))))}
+function extractModel(name){
+ const s=String(name||'').toUpperCase();
+ const patterns=[
+  /[A-Z]{1,6}(?:-[A-Z]{1,5})+-?\\d{1,6}[A-Z]{0,2}\\d?/g,
+  /[A-Z]{1,6}-\\d{1,6}[A-Z]{0,2}\\d?/g,
+  /[A-Z]{1,6}\\d{1,6}[A-Z]{0,2}/g,
+  /\\b\\d{2,6}\\b/g
+ ];
+ for(const re of patterns){const m=s.match(re);if(m?.length)return m[m.length-1].replace(/-$/,'')}
+ return '';
+}
 document.getElementById('importBtn').onclick=async()=>{
  const file=document.getElementById('excelFile').files[0], status=document.getElementById('importStatus'), btn=document.getElementById('importBtn');
  if(!file){status.textContent='Avval Excel faylni tanlang.';return}
@@ -20,25 +31,29 @@ document.getElementById('importBtn').onclick=async()=>{
  btn.disabled=true;status.textContent='Excel o‘qilmoqda...';
  try{
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
-  let rows=[], found=false;
+  let rows=[],found=false,sourceInfo='';
   for(const sheetName of wb.SheetNames){
    const matrix=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:''});
-   for(let h=0;h<Math.min(matrix.length,15);h++){
+   for(let h=0;h<Math.min(matrix.length,20);h++){
     const headers=matrix[h].map(String);
-    const ai=col(headers,['artikul','article','артикул','код','货号','商品编码']);
-    const ni=col(headers,['tovarnomi','nomi','name','наименование','товар','品名','商品名称']);
-    const pi=col(headers,['narx','price','цена','售价','价格']);
-    if(ai<0||pi<0)continue;
-    rows=matrix.slice(h+1).map(row=>({article:String(row[ai]??'').trim(),name:ni>=0?String(row[ni]??'').trim():'',price:row[pi]})).filter(x=>x.article&&String(x.price).trim()!=='');
-    if(rows.length){found=true;break}
+    let ai=col(headers,['artikul','article','артикул','货号','商品编码']);
+    const ni=col(headers,['tovarnomi','nomi','name','наименование','товар','品名','商品名称','productname']);
+    const pi=col(headers,['narx','price','цена','售价','零售价']);
+    if(ni<0||pi<0)continue;
+    const parsed=matrix.slice(h+1).map(row=>{
+      const name=String(row[ni]??'').trim(), article=ai>=0?String(row[ai]??'').trim():extractModel(name);
+      return {article,name,price:row[pi]};
+    }).filter(x=>x.article&&x.name&&String(x.price).trim()!=='');
+    if(parsed.length){rows=parsed;found=true;sourceInfo=sheetName;break}
    }
    if(found)break;
   }
-  if(!found)throw new Error('Artikul va Narx ustunlari topilmadi. Ustun nomlarini tekshiring.');
-  status.textContent=rows.length+' ta qator topildi. Katalog bilan solishtirilmoqda...';
+  if(!found)throw new Error('Mahsulot nomi va Narx ustunlari topilmadi. Excel sarlavhalarini tekshiring.');
+  const noCode=rows.length;
+  status.textContent=rows.length+' ta mahsulot kodi aniqlandi. Katalog bilan solishtirilmoqda...';
   const response=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg?.initData||'',rows})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Import bajarilmadi');
-  status.textContent='Tayyor!\\nYangilangan artikul: '+result.updated+'\\nYangi mahsulot: '+result.added+'\\nO‘tkazib yuborildi: '+result.skipped+'\\nJami katalog: '+result.total+'\\nKatalogni qayta oching.';
+  status.textContent='Tayyor!\\nExcel varaq: '+sourceInfo+'\\nKod topilgan qator: '+noCode+'\\nYangilangan mahsulot: '+result.updated+'\\nYangi mahsulot: '+result.added+'\\nO‘tkazib yuborildi: '+result.skipped+'\\nJami katalog: '+result.total+'\\nKatalogni qayta oching.';
  }catch(e){status.textContent='Xatolik: '+e.message}
  finally{btn.disabled=false}
 };
