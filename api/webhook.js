@@ -17,18 +17,22 @@ async function telegram(method, payload) {
 
 async function sendStart(chatId, isAdmin) {
   const text = isAdmin
-    ? "Assalomu alaykum, admin! Katalog va admin funksiyalarini pastdagi Web App tugmasi orqali oching."
-    : "Sokany do‘koniga xush kelibsiz! Mahsulotlarni ko‘rish va buyurtma berish uchun pastdagi tugmani bosing.";
+    ? "Assalomu alaykum, admin! Katalog va admin funksiyalarini ochish uchun quyidagi tugmani bosing."
+    : "Sokany do‘koniga xush kelibsiz! Mahsulotlarni ko‘rish va buyurtma berish uchun quyidagi tugmani bosing.";
+  // Remove the old persistent reply keyboard so customers cannot keep opening its stale button.
+  await telegram("sendMessage", {
+    chat_id: chatId,
+    text: "Yangilangan Mini App tugmasi tayyor.",
+    reply_markup: { remove_keyboard: true }
+  });
   return telegram("sendMessage", {
     chat_id: chatId,
     text,
     reply_markup: {
-      keyboard: [[{
-        text: "📦 Katalogni ko‘rish",
+      inline_keyboard: [[{
+        text: "📦 Katalogni ochish",
         web_app: { url: MINI_APP_URL }
-      }]],
-      resize_keyboard: true,
-      is_persistent: true
+      }]]
     }
   });
 }
@@ -45,10 +49,8 @@ module.exports = async (req, res) => {
       } else if (m.document && isAdmin) {
         await telegram("sendMessage", {
           chat_id: chatId,
-          text: "Excel narxlarini admin sahifasidagi Web App orqali tekshiring."
+          text: "Excel narxlarini Mini App ichidagi Admin bo‘limi orqali tekshiring."
         });
-      } else if (m.text === "📦 Katalogni ko‘rish") {
-        await sendStart(chatId, isAdmin);
       }
     }
     return res.status(200).json({ ok: true });
