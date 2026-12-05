@@ -22,7 +22,7 @@ button:disabled{opacity:.55}.status{white-space:pre-wrap;line-height:1.5;margin-
 </section></main>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-function getInitData(){const live=window.Telegram?.WebApp?.initData||'';if(live)return live;try{const fromUrl=new URLSearchParams(window.location.search).get('tgWebAppData');if(fromUrl)return fromUrl;return localStorage.getItem('sokanyTelegramInitData')||sessionStorage.getItem('sokanyTelegramInitData')||''}catch{return ''}}
+function getInitData(){const values=[window.Telegram?.WebApp?.initData,new URLSearchParams(window.location.search).get('tgWebAppData'),sessionStorage.getItem('sokanyTelegramInitData'),localStorage.getItem('sokanyTelegramInitData')];return values.find(v=>typeof v==='string'&&v.length>0)||''}
 function norm(s){return String(s||'').toLowerCase().replace(/[\\s_().-]/g,'')}
 function findCol(headers,words){return headers.findIndex(h=>words.some(w=>norm(h).includes(norm(w))))}
 document.getElementById('importBtn').onclick=async()=>{
@@ -48,7 +48,7 @@ document.getElementById('importBtn').onclick=async()=>{
   }
   if(!rows.length)throw new Error('Artikul, mahsulot nomi yoki narx ustuni topilmadi.');
   status.textContent=rows.length+' ta qator topildi. Katalog bilan tekshirilmoqda...';
-  const response=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData,rows})});
+  const response=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':initData},body:JSON.stringify({rows})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Tekshirish bajarilmadi');
   status.textContent='Tekshiruv yakunlandi.\\nExcel varaq: '+sheet+'\\nYangilangan: '+result.updated+'\\nYangi: '+result.added+'\\nO‘tkazib yuborilgan: '+result.skipped+'\\nKatalog jami: '+result.total;
  }catch(e){status.textContent='Xatolik: '+e.message}
