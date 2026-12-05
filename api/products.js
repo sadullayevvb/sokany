@@ -7,7 +7,6 @@ module.exports = async (req, res) => {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   const manifest = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/products/products_manifest.json"), "utf8"));
   try {
-    // Blob is the live editable catalog when available; static manifest keeps storefront online if Blob is temporarily unavailable.
     try {
       const found = await list({ prefix: "sokany/state.json", limit: 1 });
       if (found.blobs?.length) {
