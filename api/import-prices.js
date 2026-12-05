@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ok:false,error:"Method not allowed"});
   const token = process.env.BOT_TOKEN_sokany || process.env.BOT_TOKEN;
-  const authError = validateTelegramInitData(req.body?.initData, token);
+  const authError = validateTelegramInitData(req.body?.initData || req.headers?.["x-telegram-init-data"], token);
   if (authError) return res.status(403).json({ok:false,error:authError});
   const rows = req.body?.rows;
   if (!Array.isArray(rows) || !rows.length || rows.length > 3000) return res.status(400).json({ok:false,error:"Excel ma’lumotlari topilmadi"});
