@@ -20,6 +20,12 @@ function validTelegramInitData(initData, token) {
   return crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(hash));
 }
 function key(v) { return String(v ?? "").trim().toUpperCase().replace(/\s+/g, ""); }
+function nameKey(v) { return String(v ?? "").toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ""); }
+function priceOf(v) {
+  const n = Number(String(v ?? "").replace(/[^0-9.,-]/g, "").replace(",", "."));
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "same-origin");
   res.setHeader("Cache-Control", "no-store");
@@ -36,24 +42,50 @@ module.exports = async (req, res) => {
       if (old.ok) products = (await old.json()).products || [];
     }
     if (!products.length) products = JSON.parse(fs.readFileSync(path.join(process.cwd(),"public/products/products_manifest.json"),"utf8"));
-    const index = new Map();
-    products.forEach((p,i)=>{ const k=key(p.article); if(k && !index.has(k)) index.set(k,i); });
-    let updated=0, added=0, skipped=0;
+
+    const groups = new Map();
+    let skipped = 0;
     for (const row of rows) {
-      const article=String(row.article||"").trim(), name=String(row.name||"").trim();
-      const price=Number(String(row.price??"").replace(/[^0-9.,-]/g,"").replace(",","."));
-      if (!article || !Number.isFinite(price) || price < 0) { skipped++; continue; }
-      const k=key(article), at=index.get(k);
-      if (at !== undefined) {
-        products[at].price=price;
-        if(name) products[at].name=name;
-        updated++;
-      } else {
-        const p={category:"imported",article,name:name||article,image:null,price};
-        products.push(p); index.set(k,products.length-1); added++;
+      const article = String(row.article || "").trim();
+      const name = String(row.name || "").trim();
+      const price = priceOf(row.price);
+      if (!article || price === null) { skipped++; continue; }
+      const k = key(article);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push({article,name,price});
+    }
+
+    let updated = 0, added = 0;
+    for (const [articleKey, incoming] of groups) {
+      const candidates = products.map((p,i)=>({p,i})).filter(x=>key(x.p.article)===articleKey);
+      const used = new Set();
+      for (const row of incoming) {
+        let target = null;
+        const nk = nameKey(row.name);
+        const exact = candidates.filter(x=>!used.has(x.i) && nk && nameKey(x.p.name)===nk);
+        if (exact.length === 1) target = exact[0];
+        else if (incoming.length === 1 && candidates.length === 1) target = candidates[0];
+        else if (incoming.length === 1 && candidates.length > 1) {
+          const partial = candidates.filter(x=>!used.has(x.i) && nk && (nameKey(x.p.name).includes(nk) || nk.includes(nameKey(x.p.name))));
+          if (partial.length === 1) target = partial[0];
+        }
+
+        if (target) {
+          target.p.price = row.price;
+          if (row.name) target.p.name = row.name;
+          used.add(target.i);
+          updated++;
+        } else if (candidates.length === 0) {
+          products.push({category:"imported",article:row.article,name:row.name || row.article,image:null,price:row.price});
+          added++;
+        } else {
+          // Same article has multiple colour/name variants; never guess which catalog item to overwrite.
+          skipped++;
+        }
       }
     }
-    const saved=await put("sokany/state.json",JSON.stringify({products,updatedAt:new Date().toISOString()}),{access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json"});
+
+    await put("sokany/state.json",JSON.stringify({products,updatedAt:new Date().toISOString()}),{access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json"});
     return res.status(200).json({ok:true,updated,added,skipped,total:products.length,updatedAt:new Date().toISOString()});
   } catch(e) {
     console.error("Excel import error",e);
