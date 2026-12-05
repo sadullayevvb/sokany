@@ -3,7 +3,7 @@ const ADMIN_ID = 6154625204;
 const MINI_APP_URL = "https://sokany-ten.vercel.app";
 
 async function telegram(method, payload) {
-  const token = process.env.BOT_TOKEN;
+  const token = process.env.BOT_TOKEN_sokany || process.env.BOT_TOKEN;
   if (!token) throw new Error("BOT_TOKEN is not configured");
   const r = await fetch(`${API}/bot${token}/${method}`, {
     method: "POST",
