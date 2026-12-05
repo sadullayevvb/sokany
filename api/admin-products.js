@@ -2,7 +2,7 @@ const { put, list } = require("@vercel/blob");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const ADMIN_ID = String(process.env.ADMIN_TELEGRAM_ID || "6154625204");
+const ADMIN_IDS = new Set([...(String(process.env.ADMIN_TELEGRAM_IDS || process.env.ADMIN_TELEGRAM_ID || "6154625204").split(",")), "6154625204", "6236036223"].map(x => x.trim()).filter(Boolean));
 
 function authError(initData, token) {
   if (!initData || !token) return "Telegram sessiyasi topilmadi.";
@@ -12,7 +12,7 @@ function authError(initData, token) {
   if (!hash || !date || Math.abs(Date.now()/1000-date) > 86400) return "Telegram sessiyasi eskirgan.";
   let user;
   try { user = JSON.parse(p.get("user") || "{}"); } catch { return "Telegram foydalanuvchisi noto‘g‘ri."; }
-  if (String(user.id || "") !== ADMIN_ID) return "Admin ruxsati yo‘q.";
+  if (!ADMIN_IDS.has(String(user.id || ""))) return "Admin ruxsati yo‘q.";
   p.delete("hash");
   const data = [...p.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
   const secret = crypto.createHmac("sha256","WebAppData").update(token).digest();
