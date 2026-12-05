@@ -7,6 +7,7 @@
 <section class="panel"><h2>Katalog filtrlari</h2><p class="small">Checkboxlarni tanlang, so‘ng “Saqlash”ni bosing.</p><div class="checks"><label><input type="checkbox" id="zeroPrice"> Narxi 0 yoki narxi kiritilmagan mahsulotlar</label><label><input type="checkbox" id="noImage"> Rasmi yo‘q mahsulotlar</label></div><button id="save">Saqlash</button> <button class="secondary" id="back">Katalogga qaytish</button><div class="status" id="status"></div></section>
 </main><script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+function getTelegramInitData(){const live=window.Telegram?.WebApp?.initData||'';if(live)return live;try{return sessionStorage.getItem('sokanyTelegramInitData')||''}catch{return ''}}
 const KEY='sokanyAdminRules';function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{"zeroPrice":false,"noImage":false}')}catch{return {zeroPrice:false,noImage:false}}}
 const rules=read();document.getElementById('zeroPrice').checked=!!rules.zeroPrice;document.getElementById('noImage').checked=!!rules.noImage;
 document.getElementById('save').onclick=()=>{localStorage.setItem(KEY,JSON.stringify({zeroPrice:document.getElementById('zeroPrice').checked,noImage:document.getElementById('noImage').checked}));document.getElementById('status').textContent='Saqlandi.'};
@@ -51,7 +52,7 @@ document.getElementById('importBtn').onclick=async()=>{
   if(!found)throw new Error('Mahsulot nomi va Narx ustunlari topilmadi. Excel sarlavhalarini tekshiring.');
   const noCode=rows.length;
   status.textContent=rows.length+' ta mahsulot kodi aniqlandi. Katalog bilan solishtirilmoqda...';
-  const response=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg?.initData||'',rows})});
+  const response=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:getTelegramInitData(),rows})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Import bajarilmadi');
   status.textContent='Tayyor!\\nExcel varaq: '+sourceInfo+'\\nKod topilgan qator: '+noCode+'\\nYangilangan mahsulot: '+result.updated+'\\nYangi mahsulot: '+result.added+'\\nO‘tkazib yuborildi: '+result.skipped+'\\nJami katalog: '+result.total+'\\nKatalogni qayta oching.';
  }catch(e){status.textContent='Xatolik: '+e.message}
