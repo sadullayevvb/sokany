@@ -2,7 +2,9 @@
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 function readInitData(){
  const live=window.Telegram?.WebApp?.initData||'';
- if(live){try{sessionStorage.setItem('sokanyTelegramInitData',live);localStorage.setItem('sokanyTelegramInitData',live)}catch(e){}return live}
+ const hash=location.hash.startsWith('#tgInitData=')?decodeURIComponent(location.hash.slice(12)):'';
+ const value=live||hash;
+ if(value){try{sessionStorage.setItem('sokanyTelegramInitData',value);localStorage.setItem('sokanyTelegramInitData',value)}catch(e){}if(hash)history.replaceState(null,'',location.pathname+location.search);return value}
  try{return sessionStorage.getItem('sokanyTelegramInitData')||localStorage.getItem('sokanyTelegramInitData')||''}catch(e){return ''}
 }
 const init=readInitData(),user=String(tg?.initDataUnsafe?.user?.id||'');const auth=document.getElementById('auth');let ok=false;
