@@ -1,4 +1,34 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sokany Admin</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style>*{box-sizing:border-box}body{margin:0;background:#f3f4f6;font:15px Arial;color:#111827}.head{background:#111827;color:white;padding:20px}.wrap{max-width:700px;margin:auto;padding:16px}.card{background:white;border-radius:14px;padding:18px;margin-bottom:14px}h2{margin:0 0 12px;font-size:19px}p{color:#6b7280;line-height:1.5}input,button{font:inherit}input[type=file]{width:100%;padding:14px;border:1px dashed #aaa;border-radius:9px;margin:12px 0}.btn{background:#111827;color:white;border:0;border-radius:9px;padding:13px 16px;cursor:pointer}.btn:disabled{opacity:.5}.status{white-space:pre-line;background:#f9fafb;border-radius:9px;padding:12px;margin-top:12px}.hide{display:none}.bad{color:#b91c1c}.good{color:#047857}.stats{display:flex;gap:10px}.stats div{background:#f3f4f6;padding:12px;border-radius:9px;flex:1}.stats b{display:block;font-size:22px}</style></head><body><header class="head"><b>SOKANY ADMIN</b> · <a href="/" style="color:white">Katalog</a></header><main class="wrap"><section class="card"><h2>Admin tekshiruvi</h2><div id="auth" class="status">Tekshirilmoqda...</div></section><section class="card hide" id="panel"><h2>Excel narxlarini yangilash</h2><p>Artikul ustuni bo‘lmasa, mahsulot nomidan SK-, HS-, SM- kabi artikul avtomatik olinadi. Narxlar mos kelgan artikullarga yangilanadi.</p><input id="file" type="file" accept=".xlsx,.xls,.csv"><button id="go" class="btn">Excelni tekshirish va yangilash</button><div id="status" class="status">Fayl tanlanmagan.</div></section><section class="card hide" id="result"><h2>Natija</h2><div class="stats"><div><b id="u">0</b>Yangilandi</div><div><b id="a">0</b>Yangi</div><div><b id="s">0</b>O‘tkazildi</div></div></section></main><script>
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sokany Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;font:15px Arial;color:#111827}.head{background:#111827;color:white;padding:20px}.wrap{max-width:760px;margin:auto;padding:16px}.card{background:white;border-radius:14px;padding:18px;margin-bottom:14px}h2{margin:0 0 12px;font-size:19px}p{color:#6b7280;line-height:1.5}input,button{font:inherit}.btn{background:#111827;color:white;border:0;border-radius:9px;padding:12px 15px;cursor:pointer}.btn:disabled{opacity:.5}.status{white-space:pre-line;background:#f9fafb;border-radius:9px;padding:12px;margin-top:12px}.hide{display:none}.bad{color:#b91c1c}.good{color:#047857}.stats{display:flex;gap:10px}.stats div{background:#f3f4f6;padding:12px;border-radius:9px;flex:1}.stats b{display:block;font-size:22px}.file{width:100%;padding:12px;border:1px dashed #aaa;border-radius:9px;margin:10px 0}.filterline{display:flex;align-items:center;gap:10px;background:#f3f4f6;padding:13px;border-radius:10px;margin:12px 0}.filterline input{width:20px;height:20px}.product-list{display:grid;gap:12px;margin-top:14px}.product{border:1px solid #e5e7eb;border-radius:12px;padding:12px;display:grid;grid-template-columns:112px 1fr;gap:12px}.preview{width:112px;height:112px;object-fit:contain;background:#f3f4f6;border-radius:9px}.fields{min-width:0}.fields label{display:block;font-size:12px;color:#6b7280;margin:7px 0 3px}.fields input{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px}.fields .file{padding:8px;margin:5px 0}.save{margin-top:9px;width:100%}.muted{font-size:12px;color:#6b7280}.empty{text-align:center;padding:24px;color:#6b7280}@media(max-width:430px){.product{grid-template-columns:88px 1fr;gap:9px;padding:9px}.preview{width:88px;height:100px}.fields input{padding:9px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="head"><b>SOKANY ADMIN</b> · <a href="/" style="color:white">Katalog</a></header>
+<main class="wrap">
+<section class="card"><h2>Admin tekshiruvi</h2><div id="auth" class="status">Tekshirilmoqda...</div></section>
+<section class="card hide" id="panel">
+<h2>Excel narxlarini yangilash</h2><p>Artikul va narxlar katalog bilan solishtiriladi.</p>
+<input id="file" class="file" type="file" accept=".xlsx,.xls,.csv">
+<button id="go" class="btn">Excelni tekshirish va yangilash</button><div id="status" class="status">Fayl tanlanmagan.</div>
+</section>
+<section class="card hide" id="result"><h2>Excel natijasi</h2><div class="stats"><div><b id="u">0</b>Yangilandi</div><div><b id="a">0</b>Yangi</div><div><b id="s">0</b>O‘tkazildi</div></div></section>
+<section class="card hide" id="imagePanel">
+<h2>Mahsulot rasmlarini boshqarish</h2>
+<p>Katalogdagi rasmlari yo‘q yoki ochilmayotgan mahsulotlar shu yerda ko‘rsatiladi. Har bir mahsulotning rasmini yuklash, nomi, artikuli va narxini o‘zgartirish mumkin.</p>
+<div class="status" id="imageStatus">Mahsulotlar yuklanmoqda...</div>
+<label class="filterline"><input id="missingOnly" type="checkbox"><span><b>Rasmi yo‘q mahsulotlarni ko‘rsatish</b><br><span class="muted">Belgilanganda faqat rasm yetishmayotgan mahsulotlar chiqadi</span></span></label>
+<div class="muted" id="missingCount"></div>
+<div id="productList" class="product-list"></div>
+</section>
+</main>
+<script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 function readInitData(){
  const live=window.Telegram?.WebApp?.initData||'';
@@ -7,11 +37,74 @@ function readInitData(){
  if(value){try{sessionStorage.setItem('sokanyTelegramInitData',value);localStorage.setItem('sokanyTelegramInitData',value)}catch(e){}if(hash)history.replaceState(null,'',location.pathname+location.search);return value}
  try{return sessionStorage.getItem('sokanyTelegramInitData')||localStorage.getItem('sokanyTelegramInitData')||''}catch(e){return ''}
 }
-const init=readInitData(),user=String(tg?.initDataUnsafe?.user?.id||'');const auth=document.getElementById('auth');let ok=false;
-if(!init){auth.textContent='Telegram sessiyasi topilmadi. Avval Katalog sahifasini bot ichidagi Web App tugmasidan oching, so‘ng Admin tekshiruviga qayting.';auth.classList.add('bad')}
+const init=readInitData(),user=String(tg?.initDataUnsafe?.user?.id||''),auth=document.getElementById('auth');
+let ok=false,products=[],missing=new Set();
+if(!init){auth.textContent='Telegram sessiyasi topilmadi. Mini Appni bot tugmasidan oching.';auth.classList.add('bad')}
 else if(user&&user!=='6154625204'){auth.textContent='Admin ruxsati yo‘q.';auth.classList.add('bad')}
-else{ok=true;auth.textContent='Telegram sessiyasi topildi. Admin huquqi serverda tekshiriladi.';auth.classList.add('good');document.getElementById('panel').classList.remove('hide')}
-const n=s=>String(s??'').toLowerCase().replace(/[\\s_().-]/g,''),has=(v,a)=>a.some(x=>v.includes(n(x)));
-function code(s){const m=String(s??'').toUpperCase().match(/\\b(?:SK|HS|SM|WK|YC|MK|KJ|TK|HD|VC|ST|NO)[-_ ]?[A-Z0-9]{2,}(?:[-_][A-Z0-9]+)*\\b/);return m?m[0].replace(/ /g,'-'):''}
-document.getElementById('go').onclick=async()=>{const f=document.getElementById('file').files[0],st=document.getElementById('status'),b=document.getElementById('go');if(!ok||!init){st.textContent='Admin tasdiqlanmadi';return}if(!f){st.textContent='Excel fayl tanlang';return}b.disabled=true;st.textContent='Excel o‘qilmoqda...';try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let rows=[],sheet='';for(const sn of wb.SheetNames){const m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});for(let h=0;h<Math.min(35,m.length);h++){const hd=m[h].map(n),ai=hd.findIndex(v=>has(v,['artikul','article','артикул','货号','商品编码','编码','款号','产品编号','sku','型号'])),ni=hd.findIndex(v=>has(v,['tovar nomi','nomi','name','наименование','товар','品名','商品名称','产品名称','product name','名称'])),pi=hd.findIndex(v=>has(v,['narx','price','цена','售价','零售价','批发价','单价','金额']));if(pi<0||(ai<0&&ni<0))continue;rows=m.slice(h+1).map(r=>{const name=ni>=0?String(r[ni]??'').trim():'';return{article:(ai>=0?String(r[ai]??'').trim():'')||code(name),name,price:r[pi]}}).filter(x=>x.article&&String(x.price??'').trim()!=='');if(rows.length){sheet=sn;break}}if(rows.length)break}if(!rows.length)throw Error('Artikul va narx ustunlari topilmadi');st.textContent=rows.length+' qator yuborilmoqda...';const r=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':init},body:JSON.stringify({rows})}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Server xatosi');document.getElementById('u').textContent=d.updated;document.getElementById('a').textContent=d.added;document.getElementById('s').textContent=d.skipped;document.getElementById('result').classList.remove('hide');st.textContent='Tayyor. Varaq: '+sheet+'; jami katalog: '+d.total;st.classList.add('good')}catch(e){st.textContent='Xatolik: '+e.message;st.classList.add('bad')}finally{b.disabled=false}};
-</script></body></html>
+else{ok=true;auth.textContent='Telegram sessiyasi topildi. Admin huquqi serverda tekshiriladi.';auth.classList.add('good');document.getElementById('panel').classList.remove('hide');document.getElementById('imagePanel').classList.remove('hide')}
+const n=s=>String(s??'').toLowerCase().replace(/[\s_().-]/g,''),has=(v,a)=>a.some(x=>v.includes(n(x)));
+function code(s){const m=String(s??'').toUpperCase().match(/\b(?:SK|HS|SM|WK|YC|MK|KJ|TK|HD|VC|ST|NO)[-_ ]?[A-Z0-9]{2,}(?:[-_][A-Z0-9]+)*\b/);return m?m[0].replace(/ /g,'-'):''}
+function imageUrl(p){const v=String(p?.image||'');if(!v)return '';if(/^https?:\/\//i.test(v)||v.startsWith('data:')||v.startsWith('/'))return v;return '/public/products/'+v}
+async function imageWorks(url){
+ if(!url)return false;
+ return new Promise(resolve=>{const im=new Image();let done=false;const finish=v=>{if(done)return;done=true;resolve(v)};im.onload=()=>finish(im.naturalWidth>0);im.onerror=()=>finish(false);im.src=url;setTimeout(()=>finish(false),10000)});
+}
+async function checkMissing(){
+ missing=new Set();
+ const queue=products.map((p,i)=>({p,i}));let cursor=0;
+ async function worker(){while(cursor<queue.length){const item=queue[cursor++],url=imageUrl(item.p);if(!await imageWorks(url))missing.add(item.i);}}
+ await Promise.all(Array.from({length:10},worker));
+ document.getElementById('imageStatus').textContent='Tekshiruv tugadi. Jami: '+products.length+' ta mahsulot.';
+ renderProducts();
+}
+function renderProducts(){
+ const only=document.getElementById('missingOnly').checked;
+ const list=document.getElementById('productList');list.innerHTML='';
+ const indices=products.map((p,i)=>i).filter(i=>!only||missing.has(i));
+ document.getElementById('missingCount').textContent='Rasmi yo‘q yoki ochilmayotgan: '+missing.size+' ta';
+ if(!indices.length){list.innerHTML='<div class="empty">'+(only?'Rasmi yo‘q mahsulot topilmadi.':'Mahsulotlar yo‘q.')+'</div>';return}
+ for(const i of indices){
+  const p=products[i],card=document.createElement('article');card.className='product';
+  const img=document.createElement('img');img.className='preview';img.alt='Mahsulot rasmi';img.src=missing.has(i)?'':imageUrl(p);if(!img.src)img.style.display='none';
+  const fields=document.createElement('div');fields.className='fields';
+  const makeInput=(label,value,type='text')=>{const wrap=document.createElement('div'),lab=document.createElement('label'),input=document.createElement('input');lab.textContent=label;input.type=type;input.value=value??'';wrap.append(lab,input);fields.append(wrap);return input};
+  const name=makeInput('Mahsulot nomi',p.name);
+  const article=makeInput('Artikul',p.article);
+  const price=makeInput('Narxi (so‘m)',p.price??'','number');price.min='0';price.step='any';
+  const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.className='file';file.setAttribute('aria-label','Mahsulot rasmi yuklash');fields.append(file);
+  const note=document.createElement('div');note.className='muted';note.textContent=missing.has(i)?'Rasm topilmadi — yangi rasm yuklang.':'Yangi rasm tanlasangiz, eskisi almashtiriladi.';fields.append(note);
+  file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{img.src=await compressImage(f);img.style.display='block'}catch(e){note.textContent=e.message}};
+  const save=document.createElement('button');save.className='btn save';save.textContent='Saqlash';fields.append(save);
+  save.onclick=async()=>{if(!ok||!init){note.textContent='Admin sessiyasi topilmadi.';return}if(!name.value.trim()||!article.value.trim()||price.value===''||Number(price.value)<0){note.textContent='Nom, artikul va narxni to‘g‘ri kiriting.';return}
+   save.disabled=true;save.textContent='Saqlanmoqda...';note.textContent='Ma’lumotlar saqlanmoqda...';
+   try{let imageData='';if(file.files?.[0])imageData=await compressImage(file.files[0]);const response=await fetch('/api/admin-products',{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':init},body:JSON.stringify({index:i,name:name.value.trim(),article:article.value.trim(),price:price.value,imageData})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Saqlanmadi');products[i]=data.product;note.textContent='Saqlandi. Katalog yangilandi.';file.value='';await checkMissing();}
+   catch(e){note.textContent='Xatolik: '+e.message}finally{save.disabled=false;save.textContent='Saqlash'}
+  };
+  card.append(img,fields);list.append(card);
+ }
+}
+function compressImage(file){
+ if(!file.type.startsWith('image/'))return Promise.reject(new Error('Rasm faylini tanlang.'));
+ return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Rasmni o‘qib bo‘lmadi.'));reader.onload=()=>{const im=new Image();im.onerror=()=>reject(new Error('Rasm ochilmadi.'));im.onload=()=>{const scale=Math.min(1,1400/Math.max(im.width,im.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82))};im.src=reader.result};reader.readAsDataURL(file)});
+}
+document.getElementById('missingOnly').onchange=renderProducts;
+async function loadAdminProducts(){
+ if(!ok)return;
+ const st=document.getElementById('imageStatus');st.textContent='Katalogdagi rasmlar tekshirilmoqda...';
+ try{const r=await fetch('/api/admin-products',{headers:{'x-telegram-init-data':init},cache:'no-store'});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Mahsulotlarni olib bo‘lmadi');products=d.products||[];await checkMissing();}
+ catch(e){st.textContent='Xatolik: '+e.message;st.classList.add('bad')}
+}
+document.getElementById('go').onclick=async()=>{
+ const f=document.getElementById('file').files[0],st=document.getElementById('status'),b=document.getElementById('go');
+ if(!ok||!init){st.textContent='Admin tasdiqlanmadi';return}if(!f){st.textContent='Excel fayl tanlang';return}
+ b.disabled=true;st.textContent='Excel o‘qilmoqda...';
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let rows=[],sheet='';
+ for(const sn of wb.SheetNames){const m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});for(let h=0;h<Math.min(35,m.length);h++){const hd=m[h].map(n),ai=hd.findIndex(v=>has(v,['artikul','article','артикул','货号','商品编码','编码','款号','产品编号','sku','型号'])),ni=hd.findIndex(v=>has(v,['tovar nomi','nomi','name','наименование','товар','品名','商品名称','产品名称','product name','名称'])),pi=hd.findIndex(v=>has(v,['narx','price','цена','售价','零售价','批发价','单价','金额']));if(pi<0||(ai<0&&ni<0))continue;rows=m.slice(h+1).map(r=>{const name=ni>=0?String(r[ni]??'').trim():'';return{article:(ai>=0?String(r[ai]??'').trim():'')||code(name),name,price:r[pi]}}).filter(x=>x.article&&String(x.price??'').trim()!=='');if(rows.length){sheet=sn;break}}if(rows.length)break}
+ if(!rows.length)throw Error('Artikul va narx ustunlari topilmadi');st.textContent=rows.length+' qator yuborilmoqda...';
+ const r=await fetch('/api/import-prices',{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':init},body:JSON.stringify({rows})}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Server xatosi');
+ document.getElementById('u').textContent=d.updated;document.getElementById('a').textContent=d.added;document.getElementById('s').textContent=d.skipped;document.getElementById('result').classList.remove('hide');st.textContent='Tayyor. Varaq: '+sheet+'; jami katalog: '+d.total;st.classList.add('good');
+ }catch(e){st.textContent='Xatolik: '+e.message;st.classList.add('bad')}finally{b.disabled=false}
+};
+loadAdminProducts();
+</script>
+</body></html>
