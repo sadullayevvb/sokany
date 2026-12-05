@@ -22,7 +22,7 @@ button:disabled{opacity:.55}.status{white-space:pre-wrap;line-height:1.5;margin-
 </section></main>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-function getInitData(){const live=window.Telegram?.WebApp?.initData||'';if(live)return live;try{return sessionStorage.getItem('sokanyTelegramInitData')||''}catch{return ''}}
+function getInitData(){const live=window.Telegram?.WebApp?.initData||'';if(live)return live;try{const fromUrl=new URLSearchParams(window.location.search).get('tgWebAppData');if(fromUrl)return fromUrl;return sessionStorage.getItem('sokanyTelegramInitData')||''}catch{return ''}}
 function norm(s){return String(s||'').toLowerCase().replace(/[\\s_().-]/g,'')}
 function findCol(headers,words){return headers.findIndex(h=>words.some(w=>norm(h).includes(norm(w))))}
 document.getElementById('importBtn').onclick=async()=>{
