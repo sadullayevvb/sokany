@@ -15,18 +15,9 @@ async function telegram(method, payload) {
   return data.result;
 }
 
-async function notifyAdmins(text) {
-  const results = await Promise.allSettled(ADMIN_IDS.map(chat_id =>
-    telegram("sendMessage", { chat_id, text, disable_web_page_preview: true })
-  ));
-  const failed = results.filter(x => x.status === "rejected");
-  if (failed.length === results.length) throw failed[0].reason;
-  if (failed.length) console.error("Some admin notifications failed:", failed.map(x => x.reason?.message));
-}
-
 async function sendStart(chatId, isAdmin) {
   const text = isAdmin
-    ? "Assalomu alaykum, admin! Mijozlar xabarlari ikkala adminga ham yuboriladi. Javob berish uchun mijoz xabariga Reply qiling."
+    ? "Assalomu alaykum, admin! Mijozlarning matn, rasm, video, GIF, stiker, ovozli xabar va fayllari shu yerga keladi. Javob berish uchun mijoz yuborgan xabarga Reply qiling."
     : "Sokany do‘koniga xush kelibsiz! Mahsulotlarni ko‘rish va buyurtma berish uchun quyidagi tugmani bosing.";
   return telegram("sendMessage", {
     chat_id: chatId,
@@ -35,13 +26,38 @@ async function sendStart(chatId, isAdmin) {
   });
 }
 
-function customerIdFromReply(reply) {
-  const text = String(reply?.text || reply?.caption || "");
-  const marker = "Telegram ID:";
-  const at = text.indexOf(marker);
-  if (at < 0) return null;
-  const digits = text.slice(at + marker.length).trim().match(/^\d+/);
-  return digits ? digits[0] : null;
+function getCustomerId(message) {
+  const text = String(message?.text || message?.caption || "");
+  const match = text.match(/Telegram ID:\s*(\d+)/);
+  return match ? match[1] : null;
+}
+
+function describeMessage(m) {
+  if (m.text) return "💬 Matnli xabar";
+  if (m.photo) return "🖼 Rasm";
+  if (m.video) return "🎥 Video";
+  if (m.animation) return "🎞 GIF/animatsiya";
+  if (m.sticker) return "🧩 Stiker";
+  if (m.video_note) return "⭕ Video xabar";
+  if (m.voice) return "🎤 Ovozli xabar";
+  if (m.audio) return "🎵 Audio";
+  if (m.document) return "📎 Fayl";
+  if (m.contact) return "👤 Kontakt";
+  if (m.location || m.venue) return "📍 Joylashuv";
+  if (m.poll) return "📊 So‘rovnoma";
+  if (m.dice) return "🎲 Emoji/dice";
+  return "📩 Boshqa turdagi xabar";
+}
+
+async function sendCustomerMessageToAdmins(m, adminId, noticeId) {
+  // Copy the original Telegram message so photos, videos, GIFs, stickers,
+  // voice notes, documents, contacts, locations and captions remain intact.
+  return telegram("copyMessage", {
+    chat_id: adminId,
+    from_chat_id: m.chat.id,
+    message_id: m.message_id,
+    reply_to_message_id: noticeId
+  });
 }
 
 module.exports = async (req, res) => {
@@ -57,12 +73,17 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, start: true });
     }
 
+    // Admin replies to the copied customer message (or its info card).
     if (isAdmin && m.reply_to_message) {
-      const customerId = customerIdFromReply(m.reply_to_message);
+      const replied = m.reply_to_message;
+      const customerId = getCustomerId(replied) || getCustomerId(replied.reply_to_message);
       if (customerId) {
-        const answer = m.text || m.caption;
-        if (!answer) return res.status(200).json({ ok: true, ignored: true, reason: "Text reply required" });
-        await telegram("sendMessage", { chat_id: customerId, text: answer });
+        // Copy any reply type (text, photo, video, GIF, sticker, voice, file, etc.) to the customer.
+        await telegram("copyMessage", {
+          chat_id: Number(customerId),
+          from_chat_id: m.chat.id,
+          message_id: m.message_id
+        });
         await telegram("sendMessage", { chat_id: m.chat.id, text: "✅ Javob mijozga yuborildi." });
         return res.status(200).json({ ok: true, replied: true });
       }
@@ -73,12 +94,21 @@ module.exports = async (req, res) => {
     const user = m.from || {};
     const who = [user.first_name, user.last_name].filter(Boolean).join(" ") || "Noma’lum";
     const username = user.username ? "@" + user.username : "username yo‘q";
-    const messageText = m.text || m.caption || (m.photo ? "📷 Mijoz rasm yubordi." : m.document ? "📎 Mijoz fayl yubordi." : "Mijoz xabar yubordi.");
-    const notice = "📩 YANGI MIJOZ XABARI\nIsm: " + who + "\nUsername: " + username +
-      "\nTelegram ID: " + String(user.id || m.chat.id) + "\n\n" + messageText +
-      "\n\n↩️ Javob berish: shu xabarga Reply qiling.";
-    await notifyAdmins(notice);
-    return res.status(200).json({ ok: true, notifiedAdmins: 2 });
+    const customerId = String(user.id || m.chat.id);
+    const notice = "📩 YANGI MIJOZ XABARI\nIsm: " + who +
+      "\nUsername: " + username +
+      "\nTelegram ID: " + customerId +
+      "\nTuri: " + describeMessage(m) +
+      "\n\n↩️ Javob berish: pastdagi mijoz xabariga Reply qiling.";
+
+    const outcomes = await Promise.allSettled(ADMIN_IDS.map(async adminId => {
+      const info = await telegram("sendMessage", { chat_id: adminId, text: notice, disable_web_page_preview: true });
+      await sendCustomerMessageToAdmins(m, adminId, info.message_id);
+    }));
+    const failed = outcomes.filter(x => x.status === "rejected");
+    if (failed.length === ADMIN_IDS.length) throw failed[0].reason;
+    if (failed.length) console.error("Some admin copies failed:", failed.map(x => x.reason?.message));
+    return res.status(200).json({ ok: true, notifiedAdmins: ADMIN_IDS.length - failed.length });
   } catch (e) {
     console.error("Sokany webhook error:", e?.message || e);
     return res.status(200).json({ ok: false, error: e.message });
