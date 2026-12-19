@@ -30,6 +30,30 @@ function textOf(m) {
   return String(m?.text || m?.caption || "");
 }
 
+function normalizeQuery(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[ʻʼ’‘`´]/g, "'")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .trim()
+    .replace(/\\s+/g, " ");
+}
+
+function isPriceOrAvailabilityQuestion(value) {
+  const text = " " + normalizeQuery(value) + " ";
+  const phrases = [
+    " necha pul ", " nech pul ", " nechpul ", " necpul ", " nech pulga ",
+    " qancha ", " qanca ", " qança ", " qancha turadi ", " narxi qancha ",
+    " narx qancha ", " narxi ", " narxini ", " narx ", " bormi ",
+    " неча пул ", " неч пул ", " нечпул ", " қанча ", " қанча туради ",
+    " нархи қанча ", " нархи ", " нарх ", " борми ",
+    " сколько ", " сколько стоит ", " почем ", " цена ", " стоимость ",
+    " есть в наличии ", " в наличии ", " имеется "
+  ];
+  return phrases.some(phrase => text.includes(phrase));
+}
+
 function metadataFromReply(message) {
   // The copied customer message is a reply to the bot's info card.
   // Telegram includes that info card as reply_to_message on the copied message.
@@ -99,6 +123,19 @@ module.exports = async (req, res) => {
     const username = user.username ? "@" + user.username : "username yo‘q";
     const customerId = String(user.id || m.chat.id);
     const isGroup = m.chat.type === "group" || m.chat.type === "supergroup";
+
+    // Automatically answer price/availability questions in groups with the catalog link.
+    if (isGroup && isPriceOrAvailabilityQuestion(textOf(m))) {
+      await telegram("sendMessage", {
+        chat_id: m.chat.id,
+        text: "Assalomu alaykum! 😊 Mahsulot narxi yoki mavjudligini bilish uchun katalogimizni oching. Kerakli mahsulotni tanlab, artikul yoki rasmini yuborsangiz, administratorlarimiz yordam berishadi. 📦",
+        reply_to_message_id: m.message_id,
+        reply_markup: {
+          inline_keyboard: [[{ text: "📦 Katalogni ochish", url: MINI_APP_URL }]]
+        }
+      });
+    }
+
     const notice = "📩 YANGI MIJOZ XABARI" +
       "\nIsm: " + who +
       "\nUsername: " + username +
