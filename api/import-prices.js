@@ -42,7 +42,9 @@ module.exports = async (req, res) => {
   if (!Array.isArray(rows) || !rows.length || rows.length > 3000) return res.status(400).json({ok:false,error:"Excel ma’lumotlari topilmadi"});
   try {
     const found = await list({prefix:"sokany/state-",limit:100});
-    const versions = (found.blobs || []).filter(b => (b.pathname || "").startsWith("sokany/state-") && (b.pathname || "").endsWith(".json") && Number.isFinite(Number((b.pathname || "").slice("sokany/state-".length,-5))));
+    const reset = JSON.parse(fs.readFileSync(path.join(process.cwd(),"public/products/catalog_reset.json"),"utf8"));
+    const resetTime = new Date(reset.resetAt || 0).getTime();
+    const versions = (found.blobs || []).filter(b => (b.pathname || "").startsWith("sokany/state-") && (b.pathname || "").endsWith(".json") && Number.isFinite(Number((b.pathname || "").slice("sokany/state-".length,-5))) && new Date(b.uploadedAt || 0).getTime() >= resetTime);
     versions.sort((a,b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0) || (b.pathname || "").localeCompare(a.pathname || ""));
     let products = [];
     if (versions.length) {
@@ -50,7 +52,7 @@ module.exports = async (req, res) => {
       if (latest.ok) products = (await latest.json()).products || [];
     }
     if (!products.length) {
-      const legacy = await list({prefix:"sokany/state.json",limit:10});
+      const legacy = { blobs: [] }; // Ignore pre-reset catalog state.
       const old = (legacy.blobs || []).find(b => b.pathname === "sokany/state.json");
       if (old) {
         const response = await fetch(old.url,{cache:"no-store"});
