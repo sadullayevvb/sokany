@@ -56,6 +56,11 @@ module.exports = async (req,res) => {
     if(req.method==="GET") return res.status(200).json({ok:true,products});
     const index=Number(req.body?.index);
     if(!Number.isInteger(index) || index<0 || index>=products.length) return res.status(400).json({ok:false,error:"Mahsulot topilmadi. Sahifani yangilang."});
+    if(req.body?.action==="delete") {
+      const removed=products.splice(index,1)[0];
+      await saveProducts(products);
+      return res.status(200).json({ok:true,deleted:true,product:removed,total:products.length});
+    }
     const p=products[index];
     const article=String(req.body?.article ?? "").trim();
     const name=String(req.body?.name ?? "").trim();
