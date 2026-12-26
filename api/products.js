@@ -14,7 +14,7 @@ async function latestState() {
     }
   }
   // Backward compatibility with the original fixed-name state file.
-  const legacy = await list({ prefix: "sokany/state.json", limit: 10 });
+  const legacy = { blobs: [] }; // Ignore pre-reset catalog state.
   const old = (legacy.blobs || []).find(b => b.pathname === "sokany/state.json");
   if (old) {
     const response = await fetch(old.url, { cache: "no-store" });
