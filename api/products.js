@@ -33,10 +33,21 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/products/products_manifest.json"), "utf8"));
     const state = await latestState();
-    if (state) return res.status(200).json({ products: state.products, updatedAt: state.updatedAt || null, source: "blob" });
-    const products = JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/products/products_manifest.json"), "utf8"));
-    return res.status(200).json({ products, updatedAt: null, source: "manifest" });
+    if (state) {
+      // Keep live names/prices, but restore the canonical GitHub image paths.
+      // Blob state created by earlier imports may have empty image fields.
+      const byKey = new Map(manifest.map(p => [String(p.article || "").trim().toUpperCase() + "|" + String(p.name || "").trim().toLowerCase(), p.image]));
+      const products = state.products.map((p, i) => {
+        const key = String(p.article || "").trim().toUpperCase() + "|" + String(p.name || "").trim().toLowerCase();
+        const manifestImage = byKey.get(key) || manifest[i]?.image || "";
+        const image = p.image && String(p.image).trim() ? p.image : manifestImage;
+        return { ...p, image };
+      });
+      return res.status(200).json({ products, updatedAt: state.updatedAt || null, source: "blob+manifest-images" });
+    }
+    return res.status(200).json({ products: manifest, updatedAt: null, source: "manifest" });
   } catch (e) {
     console.error("Catalog read error:", e);
     return res.status(500).json({ error: "Katalogni yuklashda xatolik" });
