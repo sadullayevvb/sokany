@@ -34,24 +34,43 @@ function normalizeQuery(value) {
   return String(value || "")
     .toLowerCase()
     .replace(/ё/g, "е")
-    .replace(/[ʻʼ’‘`´]/g, "'")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/[ʻʼ’‘\`´]/g, "'")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 }
 
-function isPriceOrAvailabilityQuestion(value) {
-  const text = " " + normalizeQuery(value) + " ";
-  const phrases = [
-    " necha pul ", " nech pul ", " nechpul ", " necpul ", " nech pulga ",
-    " qancha ", " qanca ", " qança ", " qancha turadi ", " narxi qancha ",
-    " narx qancha ", " narxi ", " narxini ", " narx ", " bormi ",
-    " неча пул ", " неч пул ", " нечпул ", " қанча ", " қанча туради ",
-    " нархи қанча ", " нархи ", " нарх ", " борми ",
-    " сколько ", " сколько стоит ", " почем ", " цена ", " стоимость ",
-    " есть в наличии ", " в наличии ", " имеется "
-  ];
-  return phrases.some(phrase => text.includes(phrase));
+function priceQuestionLanguage(value) {
+  const raw = String(value || "").toLowerCase();
+  const text = " " + normalizeQuery(raw) + " ";
+  const contains = words => words.some(word => text.includes(" " + word + " ") || raw.includes(word));
+  if (/[一-鿿]/u.test(raw) && contains(["多少钱", "价格", "价钱", "有货吗", "有没有", "还有吗", "卖吗"])) return "zh";
+  if (contains(["how much", "what is the price", "price", "how much does it cost", "do you have", "is it available", "available", "in stock"])) return "en";
+  if (contains(["сколько", "почем", "почём", "цена", "стоимость", "есть в наличии", "в наличии", "имеется", "есть"])) return "ru";
+  if (contains(["necha pul", "nech pul", "nechpul", "necpul", "qancha", "qanca", "qança", "narxi", "narxini", "narx", "bormi", "неча пул", "неч пул", "нечпул", "қанча", "қанча туради", "нархи", "нарх", "борми"])) return "uz";
+  return null;
+}
+
+function priceQuestionReply(language) {
+  const replies = {
+    uz: {
+      text: "Assalomu alaykum! 😊 Mahsulot narxi yoki mavjudligini bilish uchun katalogimizni oching. Kerakli mahsulotni tanlang yoki rasmini yuboring — administratorlarimiz yordam berishadi. 📦",
+      button: "📦 Katalogni ochish"
+    },
+    ru: {
+      text: "Здравствуйте! 😊 Чтобы узнать цену и наличие товара, откройте наш каталог. Выберите товар или отправьте его фото — наши администраторы вам помогут. 📦",
+      button: "📦 Открыть каталог"
+    },
+    en: {
+      text: "Hello! 😊 To check the product price or availability, please open our catalog. Select the product or send us its photo, and our administrators will help you. 📦",
+      button: "📦 Open catalog"
+    },
+    zh: {
+      text: "您好！😊 如需查询商品价格或库存，请打开我们的商品目录。选择商品或发送商品照片，我们的管理员会为您提供帮助。📦",
+      button: "📦 打开商品目录"
+    }
+  };
+  return replies[language] || replies.uz;
 }
 
 function metadataFromReply(message) {
@@ -124,14 +143,16 @@ module.exports = async (req, res) => {
     const customerId = String(user.id || m.chat.id);
     const isGroup = m.chat.type === "group" || m.chat.type === "supergroup";
 
-    // Automatically answer price/availability questions in groups with the catalog link.
-    if (isGroup && isPriceOrAvailabilityQuestion(textOf(m))) {
+    // Reply in the same language when a group member asks about price or availability.
+    const questionLanguage = isGroup ? priceQuestionLanguage(textOf(m)) : null;
+    if (questionLanguage) {
+      const reply = priceQuestionReply(questionLanguage);
       await telegram("sendMessage", {
         chat_id: m.chat.id,
-        text: "Assalomu alaykum! 😊 Mahsulot narxi yoki mavjudligini bilish uchun katalogimizni oching. Kerakli mahsulotni tanlab, artikul yoki rasmini yuborsangiz, administratorlarimiz yordam berishadi. 📦",
+        text: reply.text,
         reply_to_message_id: m.message_id,
         reply_markup: {
-          inline_keyboard: [[{ text: "📦 Katalogni ochish", url: MINI_APP_URL }]]
+          inline_keyboard: [[{ text: reply.button, url: MINI_APP_URL }]]
         }
       });
     }
