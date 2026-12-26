@@ -2,7 +2,7 @@ const { put, list } = require("@vercel/blob");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const ADMIN_IDS = new Set([...(String(process.env.ADMIN_TELEGRAM_IDS || process.env.ADMIN_TELEGRAM_ID || "6154625204").split(",")), "6154625204", "6236036223"].map(x => x.trim()).filter(Boolean));
+const ADMIN_IDS = new Set([...(String(process.env.ADMIN_TELEGRAM_IDS || process.env.ADMIN_TELEGRAM_ID || "6154625204").split(",")), "6154625204", "6236036223", "6690880164"].map(x => x.trim()).filter(Boolean));
 
 function authError(initData, token) {
   if (!initData || !token) return "Telegram sessiyasi topilmadi.";
