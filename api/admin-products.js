@@ -22,16 +22,26 @@ function authError(initData, token) {
   return null;
 }
 async function readProducts() {
-  const found=await list({prefix:"sokany/state.json",limit:1});
-  if(found.blobs?.length) {
-    const r=await fetch(found.blobs[0].url);
+  const found=await list({prefix:"sokany/state-",limit:100});
+  const blobs=(found.blobs||[]).filter(b=>/^sokany\\/state-\\d+\\.json$/.test(b.pathname||""));
+  blobs.sort((a,b)=>new Date(b.uploadedAt||0)-new Date(a.uploadedAt||0)||(b.pathname||"").localeCompare(a.pathname||""));
+  if(blobs.length) {
+    const r=await fetch(blobs[0].url,{cache:"no-store"});
+    if(r.ok) { const state=await r.json(); if(Array.isArray(state.products)) return state.products; }
+  }
+  // Backward compatibility with the original fixed-name state file.
+  const legacy=await list({prefix:"sokany/state.json",limit:10});
+  const old=(legacy.blobs||[]).find(b=>b.pathname==="sokany/state.json");
+  if(old) {
+    const r=await fetch(old.url,{cache:"no-store"});
     if(r.ok) { const state=await r.json(); if(Array.isArray(state.products)) return state.products; }
   }
   return JSON.parse(fs.readFileSync(path.join(process.cwd(),"public/products/products_manifest.json"),"utf8"));
 }
 async function saveProducts(products) {
-  await put("sokany/state.json",JSON.stringify({products,updatedAt:new Date().toISOString()}),{
-    access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json"
+  const key="sokany/state-"+Date.now()+".json";
+  await put(key,JSON.stringify({products,updatedAt:new Date().toISOString()}),{
+    access:"public",addRandomSuffix:false,contentType:"application/json",cacheControlMaxAge:0
   });
 }
 module.exports = async (req,res) => {
