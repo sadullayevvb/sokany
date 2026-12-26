@@ -23,14 +23,16 @@ function authError(initData, token) {
 }
 async function readProducts() {
   const found=await list({prefix:"sokany/state-",limit:100});
-  const blobs=(found.blobs||[]).filter(b=>(b.pathname||"").startsWith("sokany/state-")&&(b.pathname||"").endsWith(".json")&&Number.isFinite(Number((b.pathname||"").slice("sokany/state-".length,-5))));
+  const reset=JSON.parse(fs.readFileSync(path.join(process.cwd(),"public/products/catalog_reset.json"),"utf8"));
+  const resetTime=new Date(reset.resetAt||0).getTime();
+  const blobs=(found.blobs||[]).filter(b=>(b.pathname||"").startsWith("sokany/state-")&&(b.pathname||"").endsWith(".json")&&Number.isFinite(Number((b.pathname||"").slice("sokany/state-".length,-5)))&&new Date(b.uploadedAt||0).getTime()>=resetTime);
   blobs.sort((a,b)=>new Date(b.uploadedAt||0)-new Date(a.uploadedAt||0)||(b.pathname||"").localeCompare(a.pathname||""));
   if(blobs.length) {
     const r=await fetch(blobs[0].url,{cache:"no-store"});
     if(r.ok) { const state=await r.json(); if(Array.isArray(state.products)) return state.products; }
   }
   // Backward compatibility with the original fixed-name state file.
-  const legacy=await list({prefix:"sokany/state.json",limit:10});
+  const legacy={blobs:[]}; // Ignore pre-reset catalog state.
   const old=(legacy.blobs||[]).find(b=>b.pathname==="sokany/state.json");
   if(old) {
     const r=await fetch(old.url,{cache:"no-store"});
