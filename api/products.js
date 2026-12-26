@@ -42,7 +42,8 @@ module.exports = async (req, res) => {
       const products = state.products.map((p, i) => {
         const key = String(p.article || "").trim().toUpperCase() + "|" + String(p.name || "").trim().toLowerCase();
         const manifestImage = byKey.get(key) || manifest[i]?.image || "";
-        const image = p.image && String(p.image).trim() ? p.image : manifestImage;
+        // Always prefer the GitHub manifest path; old Blob image URLs point to deleted paths.
+        const image = manifestImage || "";
         return { ...p, image };
       });
       return res.status(200).json({ products, updatedAt: state.updatedAt || null, source: "blob+manifest-images" });
