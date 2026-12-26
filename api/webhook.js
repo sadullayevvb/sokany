@@ -1,5 +1,5 @@
 const API = "https://api.telegram.org";
-const ADMIN_IDS = ["6154625204", "6236036223"];
+const ADMIN_IDS = ["6154625204", "6236036223", "6690880164"];
 const MINI_APP_URL = "https://sokany-ten.vercel.app";
 
 async function telegram(method, payload) {
