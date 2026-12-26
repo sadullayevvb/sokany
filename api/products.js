@@ -4,7 +4,9 @@ const path = require("path");
 
 async function latestState() {
   const found = await list({ prefix: "sokany/state-", limit: 100 });
-  const blobs = (found.blobs || []).filter(b => /^sokany\/state-\d+\.json$/.test(b.pathname || ""));
+  const reset = JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/products/catalog_reset.json"), "utf8"));
+  const resetTime = new Date(reset.resetAt || 0).getTime();
+  const blobs = (found.blobs || []).filter(b => /^sokany\/state-\d+\.json$/.test(b.pathname || "") && new Date(b.uploadedAt || 0).getTime() >= resetTime);
   blobs.sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0) || (b.pathname || "").localeCompare(a.pathname || ""));
   if (blobs.length) {
     const response = await fetch(blobs[0].url, { cache: "no-store" });
