@@ -23,7 +23,7 @@ function authError(initData, token) {
 }
 async function readProducts() {
   const found=await list({prefix:"sokany/state-",limit:100});
-  const blobs=(found.blobs||[]).filter(b=>/^sokany\\/state-\\d+\\.json$/.test(b.pathname||""));
+  const blobs=(found.blobs||[]).filter(b=>(b.pathname||"").startsWith("sokany/state-")&&(b.pathname||"").endsWith(".json")&&/^\\d+$/.test((b.pathname||"").slice("sokany/state-".length,-5)));
   blobs.sort((a,b)=>new Date(b.uploadedAt||0)-new Date(a.uploadedAt||0)||(b.pathname||"").localeCompare(a.pathname||""));
   if(blobs.length) {
     const r=await fetch(blobs[0].url,{cache:"no-store"});
