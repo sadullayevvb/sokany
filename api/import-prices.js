@@ -41,11 +41,21 @@ module.exports = async (req, res) => {
   const rows = req.body?.rows;
   if (!Array.isArray(rows) || !rows.length || rows.length > 3000) return res.status(400).json({ok:false,error:"Excel ma’lumotlari topilmadi"});
   try {
-    const found = await list({prefix:"sokany/state.json",limit:1});
+    const found = await list({prefix:"sokany/state-",limit:100});
+    const versions = (found.blobs || []).filter(b => (b.pathname || "").startsWith("sokany/state-") && (b.pathname || "").endsWith(".json") && Number.isFinite(Number((b.pathname || "").slice("sokany/state-".length,-5))));
+    versions.sort((a,b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0) || (b.pathname || "").localeCompare(a.pathname || ""));
     let products = [];
-    if (found.blobs?.length) {
-      const old = await fetch(found.blobs[0].url);
-      if (old.ok) products = (await old.json()).products || [];
+    if (versions.length) {
+      const latest = await fetch(versions[0].url,{cache:"no-store"});
+      if (latest.ok) products = (await latest.json()).products || [];
+    }
+    if (!products.length) {
+      const legacy = await list({prefix:"sokany/state.json",limit:10});
+      const old = (legacy.blobs || []).find(b => b.pathname === "sokany/state.json");
+      if (old) {
+        const response = await fetch(old.url,{cache:"no-store"});
+        if (response.ok) products = (await response.json()).products || [];
+      }
     }
     if (!products.length) products = JSON.parse(fs.readFileSync(path.join(process.cwd(),"public/products/products_manifest.json"),"utf8"));
 
@@ -89,7 +99,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    await put("sokany/state.json",JSON.stringify({products,updatedAt:new Date().toISOString()}),{access:"public",addRandomSuffix:false,allowOverwrite:true,contentType:"application/json"});
+    await put("sokany/state-"+Date.now()+".json",JSON.stringify({products,updatedAt:new Date().toISOString()}),{access:"public",addRandomSuffix:false,contentType:"application/json",cacheControlMaxAge:0});
     return res.status(200).json({ok:true,updated,added,skipped,total:products.length,updatedAt:new Date().toISOString()});
   } catch(e) {
     console.error("Excel import error",e);
