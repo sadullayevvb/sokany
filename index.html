@@ -188,8 +188,24 @@ function renderCart(){
  document.getElementById('cartCountText').textContent=n+' ta mahsulot';
  const rec=document.getElementById('cartRecommendations');rec.innerHTML='';
  const selected=new Set(entries.map(([a])=>String(a)));
- const suggestions=products.filter(p=>!selected.has(String(p.article))).slice(0,8);
- if(!suggestions.length){rec.innerHTML='<div class="empty-cart">Hozircha boshqa tavsiya yo‘q.</div>';}
+ // Recommend products in a similar unit-price range to the items already in the cart.
+ const pricedEntries=entries.map(([article,q])=>({p:products.find(x=>String(x.article)===String(article)),q})).filter(x=>x.p&&Number(x.p.price)>0);
+ const referencePrice=pricedEntries.length?pricedEntries.reduce((sum,x)=>sum+Number(x.p.price)*x.q,0)/pricedEntries.reduce((sum,x)=>sum+x.q,0):0;
+ const available=products.filter(p=>!selected.has(String(p.article))&&Number(p.price)>0);
+ let suggestions=available;
+ if(referencePrice>0){
+  const minPrice=referencePrice*0.8,maxPrice=referencePrice*1.2;
+  suggestions=available.filter(p=>Number(p.price)>=minPrice&&Number(p.price)<=maxPrice)
+   .sort((a,b)=>Math.abs(Number(a.price)-referencePrice)-Math.abs(Number(b.price)-referencePrice));
+  // If the catalog has no items inside the ±20% band, show the closest-priced alternatives.
+  if(!suggestions.length)suggestions=available.sort((a,b)=>Math.abs(Number(a.price)-referencePrice)-Math.abs(Number(b.price)-referencePrice));
+ }
+ suggestions=suggestions.slice(0,8);
+ const recTitle=document.querySelector('.recommend-heading h3');
+ const recNote=document.querySelector('.recommend-note');
+ if(recTitle)recTitle.textContent=referencePrice>0?'Sizga shu narxda yoqishi mumkin':'Yana nimalar yoqadi?';
+ if(recNote)recNote.textContent=referencePrice>0?'O‘xshash narxdagi mahsulotlar':'Tavsiya etamiz';
+ if(!suggestions.length){rec.innerHTML='<div class="empty-cart">Bu narx oralig‘ida hozircha boshqa mahsulot yo‘q.</div>';}
  for(const p of suggestions){
   const card=document.createElement('article');card.className='recommend-card';
   const img=document.createElement('img');img.src=p.image||fallback(p.article);img.alt=p.name;img.loading='lazy';img.onerror=()=>{img.onerror=null;img.src=fallback(p.article)};
