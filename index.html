@@ -8,10 +8,13 @@
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 function getTelegramInitData(){
- const values=[window.Telegram?.WebApp?.initData,new URLSearchParams(location.search).get('tgWebAppData'),sessionStorage.getItem('sokanyTelegramInitData'),localStorage.getItem('sokanyTelegramInitData')];
- return values.find(v=>typeof v==='string'&&v.length>0)||'';
+ return window.Telegram?.WebApp?.initData||new URLSearchParams(location.search).get('tgWebAppData')||'';
 }
-function persistTelegramInitData(){const value=getTelegramInitData();if(value){try{sessionStorage.setItem('sokanyTelegramInitData',value);localStorage.setItem('sokanyTelegramInitData',value);}catch(e){}}return value;}
+function persistTelegramInitData(){return getTelegramInitData();}
+const currentTelegramUser=String(tg?.initDataUnsafe?.user?.id||'');
+if(!['6154625204','6236036223','6690880164'].includes(currentTelegramUser)){
+ const adminLink=document.getElementById('adminLink');if(adminLink)adminLink.style.display='none';
+}
 persistTelegramInitData();
 document.getElementById('adminLink')?.addEventListener('click',e=>{
  const initData=persistTelegramInitData();
