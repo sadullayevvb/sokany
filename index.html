@@ -99,6 +99,35 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,B
 .checkout-form button{background:#c8f169!important;color:#1b2519!important;border-radius:12px!important;font-weight:900}
 .empty-cart{padding:22px 5px;text-align:center;color:#7b8575;font-size:13px}
 @media(min-width:700px){.cart-panel{align-items:center!important;justify-content:center}.cart-box{width:min(620px,calc(100% - 40px));max-height:88dvh!important;border-radius:27px!important}.cart-body{padding:18px 20px 22px}.recommend-card{flex-basis:155px;width:155px}}
+</style>
+<style id="sokany-cart-unified">
+/* Unified dark graphite + lime cart palette */
+.cart-panel{z-index:50!important;background:rgba(3,7,4,.82)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.cart-box{background:#151a17!important;color:#f3f6ed!important;border:1px solid #ffffff12!important;box-shadow:0 -18px 60px #0008!important}
+.cart-head{background:#151a17!important;border-bottom:1px solid #ffffff16!important}
+.cart-body{background:#151a17!important;color:#f3f6ed!important}
+.cart-section-title{color:#b7c2b0!important}
+#cartItems,.order-summary,.checkout-form{background:#202820!important;border:1px solid #364238!important;color:#f3f6ed!important}
+.cart-row{border-bottom:1px solid #364238!important}
+.cart-product-image{background:#f4f6f0!important}
+.cart-product-name,.cart-product-price,.summary-title,.summary-total,.checkout-form-title{color:#f3f6ed!important}
+.cart-product-article,.summary-line,.recommend-note,.checkout-form label{color:#aab5a4!important}
+.cart-quantity{background:#303a30!important}
+.cart-quantity span{color:#f3f6ed!important}
+.recommend-heading h3{color:#f3f6ed!important}
+.recommend-card{background:#202820!important;border:1px solid #364238!important;color:#f3f6ed!important}
+.recommend-card img{background:#f4f6f0!important}
+.recommend-name{color:#f3f6ed!important}
+.recommend-price{color:#d5f58f!important}
+.recommend-add{background:#c8f169!important;color:#172016!important}
+.order-summary{box-shadow:0 6px 18px #0002}
+.summary-total{border-top:1px solid #364238!important}
+.checkout-btn{background:#c8f169!important;color:#172016!important;box-shadow:0 8px 20px #0004!important}
+.checkout-form input{background:#151a17!important;border:1px solid #465345!important;color:#f3f6ed!important}
+.checkout-form input::placeholder{color:#929d90!important}
+.checkout-form button{background:#c8f169!important;color:#172016!important}
+.empty-cart{color:#aab5a4!important}
+@media(max-width:699px){.cart-panel{align-items:flex-end!important}.cart-box{max-height:calc(100dvh - 34px)!important;border-radius:26px 26px 0 0!important}.cart-body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}}
 </style></head><body><header class="top"><a class="admin-btn" id="adminLink" href="/admin.html" style="text-decoration:none">Admin</a><h1>SOKANY</h1><input id="search" class="search" placeholder="Mahsulot nomi yoki artikul..." /></header>
 <section class="hero">
  <div class="hero-glow"></div>
