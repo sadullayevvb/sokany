@@ -55,13 +55,57 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,B
 #sokanyLanguage{background:#252d25!important;color:#f4f8ed!important;border:1px solid #ffffff20!important;border-radius:9px!important}
 @media(min-width:700px){.top{padding:22px max(24px,calc((100vw - 1060px)/2)) 18px}.top h1{font-size:28px}.hero{max-width:1074px;margin:20px auto 0;min-height:280px;padding:42px 45px}.hero h2{font-size:54px}.hero p{font-size:15px}.hero-mark{font-size:150px;right:45px}.wrap{padding-top:25px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.photo{aspect-ratio:1.12/1}.info{padding:15px}.name{font-size:15px;min-height:40px}.price{font-size:18px}}
 @media(min-width:1020px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style><style id="sokany-cart-redesign">
+.cart-toggle{right:15px;bottom:68px;display:flex;align-items:center;gap:10px;background:#c8f169!important;color:#182018!important;border:1px solid #b4df55!important;border-radius:17px!important;padding:13px 17px!important;font-size:14px;font-weight:850;box-shadow:0 8px 24px #14200c30!important}
+.cart-toggle .cart-bag{font-size:19px}.cart-toggle b{background:#172018;color:#d8f99b;border-radius:20px;min-width:22px;height:22px;display:grid;place-items:center;font-size:11px}
+.cart-panel{z-index:30!important;background:#10160ec9!important;backdrop-filter:blur(7px);align-items:flex-end!important}
+.cart-box{background:#f4f6f0!important;color:#182018;width:100%;max-height:94dvh!important;height:auto;border-radius:27px 27px 0 0!important;padding:0!important;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -15px 55px #0004}
+.cart-head{padding:20px 20px 14px;display:flex;align-items:center;justify-content:space-between;background:#172019;color:#fff;border-bottom:1px solid #ffffff15}
+.cart-eyebrow{display:block;font-size:9px;font-weight:900;letter-spacing:2px;color:#c8f169;margin-bottom:5px}
+.cart-head h2{font-size:25px;line-height:1;margin:0;font-weight:900;letter-spacing:-.8px}
+.cart-close{float:none!important;width:38px;height:38px;border:1px solid #ffffff22!important;border-radius:12px!important;background:#ffffff12!important;color:#fff!important;font-size:18px;padding:0!important}
+.cart-body{overflow:auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.cart-section-title{font-size:13px;font-weight:850;color:#65705f;margin:0 2px 10px}
+#cartItems{background:#fff;border:1px solid #e6ebdf;border-radius:19px;padding:4px 13px}
+.cart-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 0;border:0!important;border-bottom:1px solid #edf0e9!important}
+.cart-row:last-child{border-bottom:0!important}
+.cart-product-image{width:70px;height:76px;object-fit:contain;background:#f3f5ef;border-radius:13px;padding:4px}
+.cart-product-info{min-width:0}.cart-product-name{font-size:13px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cart-product-article{font-size:10px;color:#899184;margin-top:5px}
+.cart-product-price{font-size:13px;font-weight:900;color:#263321;margin-top:7px}
+.cart-quantity{display:flex;align-items:center;gap:7px;background:#f1f4eb;border-radius:12px;padding:4px}
+.cart-quantity button{width:27px;height:27px;border:0;border-radius:8px;background:#1c281d;color:#c8f169;font-size:18px;font-weight:800}
+.cart-quantity span{font-size:12px;font-weight:900;min-width:13px;text-align:center}
+.recommend-section{margin:17px 0 15px}
+.recommend-heading{display:flex;align-items:end;justify-content:space-between;margin:0 2px 10px}
+.recommend-heading h3{font-size:18px;letter-spacing:-.5px;margin:0;font-weight:900}
+.recommend-note{font-size:10px;color:#798373}
+.recommend-list{display:flex;gap:11px;overflow-x:auto;padding:1px 1px 9px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.recommend-list::-webkit-scrollbar{display:none}
+.recommend-card{flex:0 0 145px;width:145px;background:#fff;border:1px solid #e7ecdf;border-radius:16px;padding:8px;scroll-snap-align:start;min-width:0}
+.recommend-card img{width:100%;height:112px;object-fit:contain;border-radius:11px;background:#f4f6f0}
+.recommend-name{font-size:11px;font-weight:750;line-height:1.3;height:29px;overflow:hidden;margin:7px 0 5px}
+.recommend-price{font-size:13px;font-weight:900;color:#273321;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recommend-add{width:100%;margin-top:8px;border:0;border-radius:10px;background:#c8f169;color:#1c281b;font-size:11px;font-weight:900;padding:9px 5px}
+.order-summary{background:#fff;border:1px solid #e6ebdf;border-radius:18px;padding:14px 15px;margin-top:3px}
+.summary-title{font-size:17px;font-weight:900;margin-bottom:12px}
+.summary-line{display:flex;justify-content:space-between;gap:12px;color:#737d70;font-size:13px;padding:5px 0}
+.summary-total{border-top:1px solid #edf0e9;margin-top:6px;padding-top:12px;color:#1c261b;font-size:16px}
+.checkout-btn{display:flex;align-items:center;justify-content:space-between;background:#1b281d!important;color:#d4f68f!important;border-radius:15px!important;padding:16px 18px!important;font-weight:900!important;box-shadow:0 7px 16px #17231520}
+.checkout-btn span{font-size:21px}
+.checkout-form{background:#fff;border:1px solid #e6ebdf;border-radius:18px;padding:15px;margin-top:12px}
+.checkout-form-title{font-size:16px;font-weight:900;margin-bottom:9px}
+.checkout-form label{display:block;font-size:12px;font-weight:700;color:#687363;margin:9px 0}
+.checkout-form input{background:#f7f9f4!important;border:1px solid #e0e7d8!important;color:#1c261b!important}
+.checkout-form button{background:#c8f169!important;color:#1b2519!important;border-radius:12px!important;font-weight:900}
+.empty-cart{padding:22px 5px;text-align:center;color:#7b8575;font-size:13px}
+@media(min-width:700px){.cart-panel{align-items:center!important;justify-content:center}.cart-box{width:min(620px,calc(100% - 40px));max-height:88dvh!important;border-radius:27px!important}.cart-body{padding:18px 20px 22px}.recommend-card{flex-basis:155px;width:155px}}
 </style></head><body><header class="top"><a class="admin-btn" id="adminLink" href="/admin.html" style="text-decoration:none">Admin</a><h1>SOKANY</h1><input id="search" class="search" placeholder="Mahsulot nomi yoki artikul..." /></header><header class="top"><a class="admin-btn" id="adminLink" href="/admin.html" style="text-decoration:none">Admin</a><h1>SOKANY</h1><input id="search" class="search" placeholder="Mahsulot nomi yoki artikul..." /></header>
 <section class="hero">
  <div class="hero-glow"></div>
  <div class="hero-copy"><span class="hero-kicker">SOKANY · OFFICIAL CATALOG</span><h2>Har kuni uchun<br><em>aqlli tanlov.</em></h2><p>Sifatli mahsulotlar. Qulay narxlar. Oson buyurtma.</p><div class="hero-tags"><span>✦ Sifat</span><span>✦ Qulaylik</span><span>✦ Ishonch</span></div></div>
  <div class="hero-mark" aria-hidden="true">S<span>·</span></div>
 </section>
-<main class="wrap"><div class="meta" id="count">Katalog yuklanmoqda...</div><section class="grid" id="grid"></section></main><button class="cart-toggle" id="cartToggle">Savatcha (0)</button><div class="cart-panel" id="cartPanel"><div class="cart-box"><button class="cart-close" id="cartClose">Yopish</button><h2>Savatcha</h2><div id="cartItems"></div><p id="cartTotal"></p><button class="checkout-btn" id="checkoutOpen">Buyurtma berish</button><form class="checkout-form" id="checkoutForm"><input id="customerName" placeholder="Ism-familiya" required maxlength="100"><input id="customerPhone" type="tel" placeholder="Telefon raqam" required maxlength="30"><label>Olib ketish sanasi<input id="pickupDate" type="date" required></label><label>Olib ketish vaqti<input id="pickupTime" type="time" required></label><button type="submit">Buyurtmani yuborish</button><div class="checkout-msg" id="checkoutMsg"></div></form></div></div><div class="foot">Sokany rasmiy do‘koni</div>
+<main class="wrap"><div class="meta" id="count">Katalog yuklanmoqda...</div><section class="grid" id="grid"></section></main><button class="cart-toggle" id="cartToggle"><span class="cart-bag">＋</span><span>Savatcha</span><b id="cartBadge">0</b></button><div class="cart-panel" id="cartPanel"><div class="cart-box"><div class="cart-head"><div><span class="cart-eyebrow">SOKANY STORE</span><h2>Savatingiz</h2></div><button class="cart-close" id="cartClose" aria-label="Yopish">✕</button></div><div class="cart-body"><div class="cart-section-title">Tanlangan mahsulotlar</div><div id="cartItems"></div><section class="recommend-section"><div class="recommend-heading"><div><span class="cart-eyebrow">SIZ UCHUN</span><h3>Yana nimalar yoqadi?</h3></div><span class="recommend-note">Tavsiya etamiz</span></div><div class="recommend-list" id="cartRecommendations"></div></section><section class="order-summary"><div class="summary-title">Buyurtmangiz</div><div class="summary-line"><span id="cartCountText">0 ta mahsulot</span><span id="cartSubtotal">0 so‘m</span></div><div class="summary-line summary-total"><b>Jami</b><b id="cartTotal">0 so‘m</b></div></section><button class="checkout-btn" id="checkoutOpen">Rasmiylashtirish <span>→</span></button><form class="checkout-form" id="checkoutForm"><div class="checkout-form-title">Buyurtma ma’lumotlari</div><input id="customerName" placeholder="Ism-familiya" required maxlength="100"><input id="customerPhone" type="tel" placeholder="Telefon raqam" required maxlength="30"><label>Olib ketish sanasi<input id="pickupDate" type="date" required></label><label>Olib ketish vaqti<input id="pickupTime" type="time" required></label><button type="submit">Buyurtmani yuborish</button><div class="checkout-msg" id="checkoutMsg"></div></form></div></div></div><div class="foot">Sokany rasmiy do‘koni</div>
 <script>
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
@@ -85,7 +129,48 @@ const money=v=>{const n=Number(String(v).replace(/[^0-9.,]/g,'').replace(',','.'
 function fallback(article){return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="435"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="47%" text-anchor="middle" font-family="Arial" font-size="38" fill="#9ca3af">SOKANY</text><text x="50%" y="59%" text-anchor="middle" font-family="Arial" font-size="30" fill="#4b5563">'+article+'</text></svg>')}
 function isHiddenBySavedRules(p){return false;}
 function render(){const q=document.getElementById('search').value.trim().toLowerCase();const items=products.filter(p=>!isHiddenBySavedRules(p)&&(p.name+' '+p.article+' '+p.sku).toLowerCase().includes(q));document.getElementById('count').textContent=items.length+' ta mahsulot';const grid=document.getElementById('grid');grid.innerHTML='';if(!items.length){grid.innerHTML='<div class="empty">Hozircha mahsulot topilmadi.</div>';return;}for(const p of items){const c=document.createElement('article');c.className='card';const img=document.createElement('img');img.className='photo';img.src=p.image||fallback(p.article);img.alt=p.name;img.loading='lazy';img.decoding='async';img.onerror=()=>{img.onerror=null;img.src=fallback(p.article)};const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=p.name;const sku=document.createElement('div');sku.className='sku';sku.textContent='Artikul: '+p.article;const price=document.createElement('div');price.className='price';price.textContent=money(p.price);const qty=document.createElement('div');qty.className='qty';const minus=document.createElement('button');minus.textContent='−';minus.setAttribute('aria-label','Kamaytirish');const count=document.createElement('span');count.textContent=cart[p.article]||0;const plus=document.createElement('button');plus.textContent='+';plus.setAttribute('aria-label','Savatchaga qo‘shish');minus.onclick=()=>{cart[p.article]=Math.max(0,(cart[p.article]||0)-1);if(!cart[p.article])delete cart[p.article];render();renderCart()};plus.onclick=()=>{cart[p.article]=(cart[p.article]||0)+1;render();renderCart()};qty.append(minus,count,plus);info.append(name,sku,price,qty);c.append(img,info);grid.append(c);}}
-function renderCart(){const n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById('cartToggle').textContent='Savatcha ('+n+')';const box=document.getElementById('cartItems');box.innerHTML='';let total=0;for(const [article,q] of Object.entries(cart)){const p=products.find(x=>x.article===article);if(!p)continue;const price=Number(p.price)||0;total+=price*q;const row=document.createElement('div');row.className='cart-row';row.textContent=p.name+' × '+q+' — '+money(price*q);box.append(row)}document.getElementById('cartTotal').textContent='Jami: '+money(total);if(!Object.keys(cart).length)box.textContent='Savatcha bo‘sh.'}
+function renderCart(){
+ const entries=Object.entries(cart).filter(([article,q])=>q>0);
+ const n=entries.reduce((a,[,q])=>a+q,0);
+ document.getElementById('cartBadge').textContent=n;
+ const box=document.getElementById('cartItems');box.innerHTML='';
+ let total=0;
+ if(!entries.length){box.innerHTML='<div class="empty-cart">Savatchangiz hozircha bo‘sh. Katalogdan mahsulot tanlang.</div>';}
+ for(const [article,q] of entries){
+  const p=products.find(x=>String(x.article)===String(article));if(!p)continue;
+  const price=Number(p.price)||0;total+=price*q;
+  const row=document.createElement('div');row.className='cart-row';
+  const img=document.createElement('img');img.className='cart-product-image';img.src=p.image||fallback(p.article);img.alt=p.name;img.onerror=()=>{img.onerror=null;img.src=fallback(p.article)};
+  const info=document.createElement('div');info.className='cart-product-info';
+  const name=document.createElement('div');name.className='cart-product-name';name.textContent=p.name;
+  const art=document.createElement('div');art.className='cart-product-article';art.textContent='Artikul: '+p.article;
+  const cost=document.createElement('div');cost.className='cart-product-price';cost.textContent=money(price*q);
+  info.append(name,art,cost);
+  const controls=document.createElement('div');controls.className='cart-quantity';
+  const minus=document.createElement('button');minus.textContent='−';minus.setAttribute('aria-label','Kamaytirish');
+  const qty=document.createElement('span');qty.textContent=q;
+  const plus=document.createElement('button');plus.textContent='+';
+  minus.onclick=()=>{cart[article]=Math.max(0,(cart[article]||0)-1);if(!cart[article])delete cart[article];render();renderCart()};
+  plus.onclick=()=>{cart[article]=(cart[article]||0)+1;render();renderCart()};
+  controls.append(minus,qty,plus);row.append(img,info,controls);box.append(row);
+ }
+ document.getElementById('cartTotal').textContent=money(total);
+ document.getElementById('cartSubtotal').textContent=money(total);
+ document.getElementById('cartCountText').textContent=n+' ta mahsulot';
+ const rec=document.getElementById('cartRecommendations');rec.innerHTML='';
+ const selected=new Set(entries.map(([a])=>String(a)));
+ const suggestions=products.filter(p=>!selected.has(String(p.article))).slice(0,8);
+ if(!suggestions.length){rec.innerHTML='<div class="empty-cart">Hozircha boshqa tavsiya yo‘q.</div>';}
+ for(const p of suggestions){
+  const card=document.createElement('article');card.className='recommend-card';
+  const img=document.createElement('img');img.src=p.image||fallback(p.article);img.alt=p.name;img.loading='lazy';img.onerror=()=>{img.onerror=null;img.src=fallback(p.article)};
+  const name=document.createElement('div');name.className='recommend-name';name.textContent=p.name;
+  const price=document.createElement('div');price.className='recommend-price';price.textContent=money(p.price);
+  const add=document.createElement('button');add.className='recommend-add';add.textContent='＋ Savatga';
+  add.onclick=()=>{cart[p.article]=(cart[p.article]||0)+1;render();renderCart()};
+  card.append(img,name,price,add);rec.append(card);
+ }
+}
 document.getElementById('checkoutOpen').onclick=()=>{if(!Object.keys(cart).length){document.getElementById('checkoutMsg').textContent='Savatchaga mahsulot qo‘shing.';document.getElementById('checkoutForm').style.display='block';return;}document.getElementById('checkoutForm').style.display='block';};
 document.getElementById('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('checkoutMsg');const items=Object.entries(cart).map(([article,quantity])=>{const p=products.find(x=>x.article===article);return p?{article,name:p.name,price:Number(p.price)||0,quantity}:null}).filter(Boolean);if(!items.length){msg.textContent='Savatcha bo‘sh.';return;}msg.textContent='Yuborilmoqda...';try{const r=await fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),pickupDate:document.getElementById('pickupDate').value,pickupTime:document.getElementById('pickupTime').value,items,total:items.reduce((sum,x)=>sum+x.price*x.quantity,0),telegramUser:tg?.initDataUnsafe?.user?.id||null})});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||'Yuborilmadi');msg.textContent='Buyurtma adminga yuborildi!';Object.keys(cart).forEach(k=>delete cart[k]);render();renderCart();}catch(err){msg.textContent='Xatolik: '+err.message+' . Qayta urinib ko‘ring.';}});
 document.getElementById('cartToggle').onclick=()=>{document.getElementById('cartPanel').style.display='flex';renderCart()};document.getElementById('cartClose').onclick=()=>document.getElementById('cartPanel').style.display='none';
